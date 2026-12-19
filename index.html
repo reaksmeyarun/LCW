@@ -221,6 +221,30 @@
       background-color: var(--brand-primary-soft) !important;
       color: var(--brand-primary) !important;
     }
+    @keyframes drawerSlideIn {
+      from {
+        transform: translate3d(-100%, 0, 0);
+      }
+      to {
+        transform: translate3d(0, 0, 0);
+      }
+    }
+    @keyframes drawerSlideOut {
+      from {
+        transform: translate3d(0, 0, 0);
+      }
+      to {
+        transform: translate3d(-100%, 0, 0);
+      }
+    }
+    .drawer-enter {
+      animation: drawerSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform;
+    }
+    .drawer-exit {
+      animation: drawerSlideOut 180ms cubic-bezier(0.4, 0, 1, 1) both;
+      will-change: transform;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-white text-slate-900 pb-32 antialiased selection:bg-indigo-500/20 selection:text-indigo-700">
@@ -228,6 +252,17 @@
 <header class="sticky top-0 z-30 h-16 bg-white/85 backdrop-blur-xl border-b border-slate-200/80 no-print">
   <div class="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
     <div class="flex items-center gap-2.5 min-w-0">
+      <button
+              id="btnOpenSidebar"
+              type="button"
+              aria-label="Open menu"
+              title="Menu"
+              class="inline-flex items-center justify-center w-10 h-10 -ml-2 rounded-full text-slate-700 hover:bg-slate-100/80 active:scale-95 transition shrink-0"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
       <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 truncate">
         Loan Calculator &amp; Payment Schedule
       </h1>
@@ -244,21 +279,65 @@
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
         </svg>
       </button>
-      <button
-              id="btnBrandSettings"
-              type="button"
-              aria-label="Settings"
-              title="Settings"
-              class="inline-flex items-center justify-center w-10 h-10 rounded-full text-[var(--brand-primary)] hover:bg-slate-100/80 active:scale-95 transition"
-      >
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-      </button>
     </div>
   </div>
 </header>
+
+<!-- Slide-Out Sidebar Navigation Drawer -->
+<aside
+        id="sidebarDrawer"
+        class="hidden fixed inset-0 z-[60] no-print"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Navigation menu"
+>
+  <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] transition-opacity"></div>
+  <nav id="sidebarPanel" class="drawer-enter relative z-10 h-full w-72 max-w-[82vw] bg-white border-r border-slate-200/90 shadow-2xl flex flex-col justify-between">
+    <div>
+      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-100">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl brand-primary-card text-white flex items-center justify-center font-bold text-sm shrink-0">L</div>
+          <div class="min-w-0">
+            <p id="sidebarBrandTitle" class="text-sm font-bold text-slate-900 truncate">Loan Calculator</p>
+            <p class="text-[11px] text-slate-500 truncate">Navigation Menu</p>
+          </div>
+        </div>
+        <button id="btnCloseSidebar" type="button" aria-label="Close menu" class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-100 transition">&times;</button>
+      </div>
+
+      <div class="p-3 space-y-1" id="sidebarNavList">
+        <button type="button" data-nav="home" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition text-left">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>Home</span>
+        </button>
+        <button type="button" data-nav="customers" class="sidebar-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition text-left">
+          <span class="flex items-center gap-3">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            <span>Customers</span>
+          </span>
+          <span id="sidebarCustomerCount" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">0</span>
+        </button>
+
+        <div class="pt-3 pb-1 px-3.5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Workspace</p>
+        </div>
+
+        <button type="button" data-nav="profile" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition text-left">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          <span>My Profile</span>
+        </button>
+        <button type="button" data-nav="products" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition text-left">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          <span>Loan Product</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="p-4 border-t border-slate-100 text-[11px] text-slate-400">
+      Saved locally in browser &amp; Android storage
+    </div>
+  </nav>
+</aside>
 
 <!-- App Container -->
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
@@ -267,34 +346,48 @@
   <main class="w-full">
     <section class="w-full">
       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5 items-start">
-        <div>
+        <div class="relative">
           <div class="flex items-center justify-between gap-2 h-7 mb-1.5">
             <label for="customerName" class="block text-xs font-semibold text-slate-700 leading-none truncate">
               Customer Name
             </label>
+            <button
+              id="btnToggleCustomerInputMode"
+              type="button"
+              class="h-7 px-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 transition shrink-0"
+            >
+              Text Input
+            </button>
           </div>
-          <input
-                  id="customerName"
-                  type="text"
-                  maxlength="80"
-                  placeholder="e.g., Sokha Chan"
-                  class="w-full h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between gap-2 h-7 mb-1.5">
-            <label for="customerPhone" class="block text-xs font-semibold text-slate-700 leading-none truncate">
-              Customer Phone Number
-            </label>
+          <div class="relative">
+            <input
+                    id="customerName"
+                    type="text"
+                    maxlength="80"
+                    autocomplete="off"
+                    placeholder="Search saved customer..."
+                    class="w-full h-[42px] rounded-xl border border-slate-300 bg-white pl-3.5 pr-9 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            <button
+              id="btnOpenCustomerSearchList"
+              type="button"
+              aria-label="Browse saved customers"
+              class="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
           </div>
-          <input
-                  id="customerPhone"
-                  type="tel"
-                  maxlength="40"
-                  placeholder="e.g., +855 12 345 678"
-                  class="w-full h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
+          <div
+            id="customerSearchDropdown"
+            class="hidden absolute left-0 right-0 top-full mt-1.5 z-30 rounded-2xl border border-slate-200 bg-white shadow-xl overflow-hidden"
+            role="listbox"
+            aria-label="Saved customers"
+          >
+            <ul id="customerSearchDropdownList" class="max-h-56 overflow-y-auto p-1.5 space-y-0.5"></ul>
+          </div>
+          <p id="customerSelectedMeta" class="hidden mt-1 text-[11px] font-medium text-slate-500 truncate"></p>
         </div>
 
         <div>
@@ -305,6 +398,7 @@
                     aria-label="Currency"
                     class="select-arrow h-7 rounded-full bg-slate-100 pl-3 pr-7 text-xs font-semibold text-slate-700 focus:outline-none"
             >
+              <!-- Popular currencies -->
               <option value="USD">USD ($)</option>
               <option value="EUR">EUR (€)</option>
               <option value="GBP">GBP (£)</option>
@@ -313,7 +407,159 @@
               <option value="KHR">KHR (៛)</option>
               <option value="THB">THB (฿)</option>
               <option value="AUD">AUD (A$)</option>
-              <option value="CAD">CAD (CA$)</option>
+              <option value="CAD">CAD (C$)</option>
+              <option value="CNY">CNY (¥)</option>
+              <option value="HKD">HKD (HK$)</option>
+              <option value="KRW">KRW (₩)</option>
+              <option value="INR">INR (₹)</option>
+              <option value="CHF">CHF (Fr)</option>
+              <option value="NZD">NZD (NZ$)</option>
+              <option value="MYR">MYR (RM)</option>
+              <option value="PHP">PHP (₱)</option>
+              <option value="IDR">IDR (Rp)</option>
+              <option value="VND">VND (₫)</option>
+              <option value="TWD">TWD (NT$)</option>
+              <option value="AED">AED (د.إ)</option>
+              <option value="SAR">SAR (﷼)</option>
+              <option value="ZAR">ZAR (R)</option>
+              <option value="BRL">BRL (R$)</option>
+              <option value="MXN">MXN (Mex$)</option>
+              <option value="RUB">RUB (₽)</option>
+              <option value="TRY">TRY (₺)</option>
+
+              <!-- Asia -->
+              <option value="AFN">AFN (؋)</option>
+              <option value="AMD">AMD (֏)</option>
+              <option value="AZN">AZN (₼)</option>
+              <option value="BHD">BHD (د.ب)</option>
+              <option value="BDT">BDT (৳)</option>
+              <option value="BND">BND (B$)</option>
+              <option value="BTN">BTN (Nu.)</option>
+              <option value="GEL">GEL (₾)</option>
+              <option value="IQD">IQD (ع.د)</option>
+              <option value="IRR">IRR (﷼)</option>
+              <option value="ILS">ILS (₪)</option>
+              <option value="JOD">JOD (د.ا)</option>
+              <option value="KZT">KZT (₸)</option>
+              <option value="KGS">KGS (с)</option>
+              <option value="KPW">KPW (₩)</option>
+              <option value="KWD">KWD (د.ك)</option>
+              <option value="LAK">LAK (₭)</option>
+              <option value="LBP">LBP (ل.ل)</option>
+              <option value="MOP">MOP (MOP$)</option>
+              <option value="MVR">MVR (Rf)</option>
+              <option value="MMK">MMK (K)</option>
+              <option value="MNT">MNT (₮)</option>
+              <option value="NPR">NPR (रू)</option>
+              <option value="OMR">OMR (ر.ع.)</option>
+              <option value="PKR">PKR (₨)</option>
+              <option value="QAR">QAR (ر.ق)</option>
+              <option value="SYP">SYP (£S)</option>
+              <option value="TJS">TJS (ЅМ)</option>
+              <option value="TMT">TMT (m)</option>
+              <option value="UZS">UZS (soʻm)</option>
+              <option value="YER">YER (﷼)</option>
+
+              <!-- Europe -->
+              <option value="ALL">ALL (L)</option>
+              <option value="BAM">BAM (KM)</option>
+              <option value="BYN">BYN (Br)</option>
+              <option value="CZK">CZK (Kč)</option>
+              <option value="DKK">DKK (kr)</option>
+              <option value="HUF">HUF (Ft)</option>
+              <option value="ISK">ISK (kr)</option>
+              <option value="MDL">MDL (L)</option>
+              <option value="MKD">MKD (ден)</option>
+              <option value="NOK">NOK (kr)</option>
+              <option value="PLN">PLN (zł)</option>
+              <option value="RON">RON (lei)</option>
+              <option value="RSD">RSD (дин.)</option>
+              <option value="SEK">SEK (kr)</option>
+              <option value="UAH">UAH (₴)</option>
+
+              <!-- Africa -->
+              <option value="AOA">AOA (Kz)</option>
+              <option value="BIF">BIF (Fr)</option>
+              <option value="BWP">BWP (P)</option>
+              <option value="CDF">CDF (FC)</option>
+              <option value="CVE">CVE (Esc)</option>
+              <option value="DJF">DJF (Fr)</option>
+              <option value="DZD">DZD (د.ج)</option>
+              <option value="EGP">EGP (E£)</option>
+              <option value="ERN">ERN (Nfk)</option>
+              <option value="ETB">ETB (Br)</option>
+              <option value="GHS">GHS (₵)</option>
+              <option value="GMD">GMD (D)</option>
+              <option value="GNF">GNF (Fr)</option>
+              <option value="KES">KES (KSh)</option>
+              <option value="KMF">KMF (Fr)</option>
+              <option value="LRD">LRD (L$)</option>
+              <option value="LSL">LSL (L)</option>
+              <option value="LYD">LYD (ل.د)</option>
+              <option value="MAD">MAD (د.م.)</option>
+              <option value="MGA">MGA (Ar)</option>
+              <option value="MRU">MRU (UM)</option>
+              <option value="MUR">MUR (₨)</option>
+              <option value="MWK">MWK (MK)</option>
+              <option value="MZN">MZN (MT)</option>
+              <option value="NAD">NAD (N$)</option>
+              <option value="NGN">NGN (₦)</option>
+              <option value="RWF">RWF (Fr)</option>
+              <option value="SCR">SCR (₨)</option>
+              <option value="SDG">SDG (ج.س.)</option>
+              <option value="SLE">SLE (Le)</option>
+              <option value="SOS">SOS (Sh)</option>
+              <option value="SSP">SSP (£)</option>
+              <option value="STN">STN (Db)</option>
+              <option value="SZL">SZL (L)</option>
+              <option value="TND">TND (د.ت)</option>
+              <option value="TZS">TZS (TSh)</option>
+              <option value="UGX">UGX (USh)</option>
+              <option value="XAF">XAF (FCFA)</option>
+              <option value="XOF">XOF (CFA)</option>
+              <option value="ZMW">ZMW (ZK)</option>
+              <option value="ZWG">ZWG (ZiG)</option>
+
+              <!-- North America and Caribbean -->
+              <option value="AWG">AWG (ƒ)</option>
+              <option value="BBD">BBD (Bds$)</option>
+              <option value="BMD">BMD (BD$)</option>
+              <option value="BSD">BSD (B$)</option>
+              <option value="BZD">BZD (BZ$)</option>
+              <option value="CRC">CRC (₡)</option>
+              <option value="CUP">CUP ($)</option>
+              <option value="DOP">DOP (RD$)</option>
+              <option value="GTQ">GTQ (Q)</option>
+              <option value="HNL">HNL (L)</option>
+              <option value="HTG">HTG (G)</option>
+              <option value="JMD">JMD (J$)</option>
+              <option value="NIO">NIO (C$)</option>
+              <option value="PAB">PAB (B/.)</option>
+              <option value="SVC">SVC (₡)</option>
+              <option value="TTD">TTD (TT$)</option>
+              <option value="XCD">XCD (EC$)</option>
+              <option value="XCG">XCG (Cg)</option>
+
+              <!-- South America -->
+              <option value="ARS">ARS (AR$)</option>
+              <option value="BOB">BOB (Bs.)</option>
+              <option value="CLP">CLP (CL$)</option>
+              <option value="COP">COP (COL$)</option>
+              <option value="GYD">GYD (G$)</option>
+              <option value="PEN">PEN (S/)</option>
+              <option value="PYG">PYG (₲)</option>
+              <option value="SRD">SRD (Sr$)</option>
+              <option value="UYU">UYU ($U)</option>
+              <option value="VES">VES (Bs.)</option>
+
+              <!-- Oceania and Pacific -->
+              <option value="FJD">FJD (FJ$)</option>
+              <option value="PGK">PGK (K)</option>
+              <option value="SBD">SBD (SI$)</option>
+              <option value="TOP">TOP (T$)</option>
+              <option value="VUV">VUV (VT)</option>
+              <option value="WST">WST (WS$)</option>
+              <option value="XPF">XPF (₣)</option>
             </select>
           </div>
           <select
@@ -691,10 +937,10 @@
         <div id="settingsToast" class="hidden rounded-xl border px-4 py-3 text-sm font-medium"></div>
 
         <!-- My Profile Card -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
+        <div id="settingsSectionProfile" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3">
             <div>
-              <h3 class="text-xs font-bold tracking-wider text-slate-500">My Profile <span class="font-normal text-slate-400">(Optional PDF Credit)</span></h3>
+              <h3 class="text-xs font-bold tracking-wider text-slate-500">My Profile <span class="font-normal text-slate-400">(Staff Credit &amp; Branding)</span></h3>
               <p id="staffDirtyBadge" class="hidden text-[11px] font-semibold text-amber-600 mt-0.5">Unsaved staff profile changes</p>
             </div>
             <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
@@ -723,66 +969,66 @@
             <div><label for="staffPhoneInput" class="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label><input id="staffPhoneInput" type="tel" maxlength="40" placeholder="e.g., +855 12 345 678" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" /></div>
             <div><label for="staffEmailInput" class="block text-xs font-semibold text-slate-700 mb-1">Email</label><input id="staffEmailInput" type="email" maxlength="100" placeholder="e.g., staff@example.com" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" /></div>
           </div>
-        </div>
 
-        <!-- Brand Settings Card -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-3">
-            <div>
-              <h3 class="text-xs font-bold tracking-wider text-slate-500">Brand Settings</h3>
-              <p id="brandDirtyBadge" class="hidden text-[11px] font-semibold text-amber-600 mt-0.5">Unsaved brand changes</p>
-            </div>
-            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
-              <button id="btnExportBrandJson" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition text-center">Export JSON</button>
-              <button id="btnImportBrandJson" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition text-center">Import JSON</button>
-              <input id="brandJsonFileInput" type="file" accept="application/json,.json" class="sr-only" />
-              <button id="btnEditBrand" type="button" class="brand-primary-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm text-center">Edit</button>
-              <div id="brandEditActions" class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 col-span-2 sm:col-span-auto" style="display: none;">
-                <button id="btnCancelBrandEdit" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition text-center">Cancel</button>
-                <button id="btnSaveBrand" type="button" class="brand-primary-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm text-center">Save Brand</button>
+          <!-- Brand Settings Embedded Inside My Profile -->
+          <div id="settingsSectionBrand" class="pt-4 border-t border-slate-100 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div>
+                <h4 class="text-xs font-bold tracking-wider text-slate-500">Brand Settings</h4>
+                <p id="brandDirtyBadge" class="hidden text-[11px] font-semibold text-amber-600 mt-0.5">Unsaved brand changes</p>
               </div>
-            </div>
-          </div>
-
-          <div id="brandEditState" class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
-            <div class="md:col-span-3">
-              <label class="block text-sm font-semibold text-slate-700 mb-1.5">Brand Logo</label>
-              <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0">
-                  <img id="brandLogoPreviewImg" alt="Brand logo preview" class="hidden w-full h-full object-contain" />
-                  <span id="brandLogoPlaceholder" class="text-[10px] font-semibold text-slate-400">Logo</span>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 min-w-0">
-                  <label for="brandLogoInput" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">Choose</label>
-                  <input id="brandLogoInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="sr-only" />
-                  <button id="btnRemoveLogo" type="button" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition">Remove</button>
+              <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+                <button id="btnExportBrandJson" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition text-center">Export JSON</button>
+                <button id="btnImportBrandJson" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition text-center">Import JSON</button>
+                <input id="brandJsonFileInput" type="file" accept="application/json,.json" class="sr-only" />
+                <button id="btnEditBrand" type="button" class="brand-primary-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm text-center">Edit</button>
+                <div id="brandEditActions" class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 col-span-2 sm:col-span-auto" style="display: none;">
+                  <button id="btnCancelBrandEdit" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition text-center">Cancel</button>
+                  <button id="btnSaveBrand" type="button" class="brand-primary-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm text-center">Save Brand</button>
                 </div>
               </div>
             </div>
 
-            <div class="md:col-span-3">
-              <label for="brandTitleInput" class="block text-sm font-semibold text-slate-700 mb-1.5">Brand Title<span class="text-rose-600 ml-0.5">*</span></label>
-              <input id="brandTitleInput" type="text" maxlength="80" value="Loan Calculator & Payment Schedule" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-white disabled:text-slate-600 disabled:cursor-not-allowed" />
-              <p id="errBrandTitle" class="hidden mt-1 text-xs font-medium text-rose-600" role="alert"></p>
-            </div>
+            <div id="brandEditState" class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+              <div class="md:col-span-3">
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Brand Logo</label>
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0">
+                    <img id="brandLogoPreviewImg" alt="Brand logo preview" class="hidden w-full h-full object-contain" />
+                    <span id="brandLogoPlaceholder" class="text-[10px] font-semibold text-slate-400">Logo</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 min-w-0">
+                    <label for="brandLogoInput" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">Choose</label>
+                    <input id="brandLogoInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="sr-only" />
+                    <button id="btnRemoveLogo" type="button" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition">Remove</button>
+                  </div>
+                </div>
+              </div>
 
-            <div class="md:col-span-3">
-              <label for="brandSubtitleInput" class="block text-sm font-semibold text-slate-700 mb-1.5">Brand Subtitle</label>
-              <input id="brandSubtitleInput" type="text" maxlength="120" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-white disabled:text-slate-600 disabled:cursor-not-allowed" />
-            </div>
+              <div class="md:col-span-3">
+                <label for="brandTitleInput" class="block text-sm font-semibold text-slate-700 mb-1.5">Brand Title<span class="text-rose-600 ml-0.5">*</span></label>
+                <input id="brandTitleInput" type="text" maxlength="80" value="Loan Calculator & Payment Schedule" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-white disabled:text-slate-600 disabled:cursor-not-allowed" />
+                <p id="errBrandTitle" class="hidden mt-1 text-xs font-medium text-rose-600" role="alert"></p>
+              </div>
 
-            <div class="md:col-span-3">
-              <label for="brandColorHexInput" class="block text-sm font-semibold text-slate-700 mb-1.5">Primary Color</label>
-              <div class="flex items-center gap-2">
-                <input id="brandColorPickerInput" type="color" value="#4f46e5" aria-label="Pick brand primary color" class="h-10 w-12 rounded-xl border border-slate-300 bg-white p-1 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed shrink-0" />
-                <input id="brandColorHexInput" type="text" maxlength="7" value="#4F46E5" placeholder="#4F46E5" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-mono font-medium uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-white disabled:text-slate-600 disabled:cursor-not-allowed" />
+              <div class="md:col-span-3">
+                <label for="brandSubtitleInput" class="block text-sm font-semibold text-slate-700 mb-1.5">Brand Subtitle</label>
+                <input id="brandSubtitleInput" type="text" maxlength="120" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-white disabled:text-slate-600 disabled:cursor-not-allowed" />
+              </div>
+
+              <div class="md:col-span-3">
+                <label for="brandColorHexInput" class="block text-sm font-semibold text-slate-700 mb-1.5">Primary Color</label>
+                <div class="flex items-center gap-2">
+                  <input id="brandColorPickerInput" type="color" value="#4f46e5" aria-label="Pick brand primary color" class="h-10 w-12 rounded-xl border border-slate-300 bg-white p-1 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed shrink-0" />
+                  <input id="brandColorHexInput" type="text" maxlength="7" value="#4F46E5" placeholder="#4F46E5" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-mono font-medium uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-white disabled:text-slate-600 disabled:cursor-not-allowed" />
+                </div>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Loan Products Card -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
+        <div id="settingsSectionProducts" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
             <div class="flex items-center gap-2">
               <h3 class="text-xs font-bold tracking-wider text-slate-500">Loan Products</h3>
@@ -807,6 +1053,70 @@
     </div>
   </section>
 
+  <!-- Customers Management Screen -->
+  <section id="customersPanel" class="hidden fixed inset-0 z-50 bg-white overflow-y-auto no-print" role="dialog" aria-modal="true" aria-labelledby="customersScreenTitle">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-screen flex flex-col">
+      <div class="sticky top-0 z-10 relative flex items-center justify-between gap-3 h-16 bg-white/85 backdrop-blur-xl border-b border-slate-200/80 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-2 min-w-0 z-10">
+          <button id="btnCloseCustomersPanel" type="button" aria-label="Back to calculator" class="inline-flex items-center gap-1 -ml-2 px-2 py-1.5 rounded-full text-[var(--brand-primary)] hover:bg-slate-100/80 active:scale-95 transition shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+            <span class="text-sm font-semibold">Back</span>
+          </button>
+        </div>
+        <h2 id="customersScreenTitle" class="pointer-events-none absolute inset-x-20 text-center text-base font-bold text-slate-900 truncate">Customers</h2>
+        <div class="flex items-center gap-2 z-10">
+          <button id="btnOpenCustomerModal" type="button" class="brand-primary-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold shadow-sm active:scale-95 transition">Add Customer</button>
+        </div>
+      </div>
+
+      <div class="flex-1 pt-5 pb-10 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="relative flex-1 max-w-md">
+            <input id="customerSearchInput" type="search" placeholder="Search by name, phone, ID, or address..." class="w-full h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <span id="customerCountBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 self-start sm:self-auto">0 customers</span>
+        </div>
+
+        <div id="customerList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Customer Add/Edit Modal -->
+  <div id="customerModal" class="hidden fixed inset-0 z-[58] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px] no-print" role="dialog" aria-modal="true" aria-labelledby="customerModalTitle">
+    <div class="w-full max-w-lg rounded-2xl bg-white border border-slate-200 shadow-xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+        <h3 id="customerModalTitle" class="text-base font-bold text-slate-900">Add Customer</h3>
+        <button id="btnCloseCustomerModal" type="button" aria-label="Close customer dialog" class="w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-100 transition">&times;</button>
+      </div>
+      <form id="customerForm" class="p-5 space-y-4">
+        <div>
+          <label for="customerModalName" class="block text-xs font-semibold text-slate-700 mb-1">Full Name<span class="text-rose-600 ml-0.5">*</span></label>
+          <input id="customerModalName" type="text" maxlength="80" placeholder="e.g., Sokha Chan" class="w-full h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <p id="errCustomerModalName" class="hidden mt-1 text-xs font-medium text-rose-600" role="alert"></p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="customerModalPhone" class="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label>
+            <input id="customerModalPhone" type="tel" maxlength="40" placeholder="e.g., +855 12 345 678" class="w-full h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="customerModalIdNo" class="block text-xs font-semibold text-slate-700 mb-1">Customer / ID No.</label>
+            <input id="customerModalIdNo" type="text" maxlength="40" placeholder="e.g., CUS-001" class="w-full h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-mono font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label for="customerModalAddress" class="block text-xs font-semibold text-slate-700 mb-1">Address / Notes</label>
+          <input id="customerModalAddress" type="text" maxlength="140" placeholder="e.g., Chamkar Mon, Phnom Penh" class="w-full h-[42px] rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button id="btnCancelCustomerModal" type="button" class="h-[42px] px-4 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Cancel</button>
+          <button id="btnSaveCustomerModal" type="submit" class="brand-primary-btn h-[42px] px-5 rounded-xl text-xs font-semibold shadow-sm transition">Save Customer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Loan Product Add/Edit Modal -->
   <div id="productModal" class="hidden fixed inset-0 z-[55] flex items-center justify-center p-3 sm:p-4 landscape:py-2.5 bg-slate-900/50 backdrop-blur-[2px] overflow-y-auto no-print" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
     <div class="w-full max-w-lg landscape:max-w-3xl max-h-[90vh] landscape:max-h-[94dvh] flex flex-col overflow-hidden rounded-2xl bg-white border border-slate-200 shadow-xl my-auto">
@@ -826,15 +1136,168 @@
           <div class="landscape:col-span-5">
             <label for="productCurrencySelect" class="block text-xs font-semibold text-slate-700 mb-1">Currency</label>
             <select id="productCurrencySelect" class="select-arrow w-full h-[42px] rounded-xl border border-slate-300 bg-white pl-3.5 pr-9 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="USD">USD ($) - US Dollar</option>
-              <option value="EUR">EUR (€) - Euro</option>
-              <option value="GBP">GBP (£) - British Pound</option>
-              <option value="JPY">JPY (¥) - Japanese Yen</option>
-              <option value="SGD">SGD (S$) - Singapore Dollar</option>
-              <option value="KHR">KHR (៛) - Cambodian Riel</option>
-              <option value="THB">THB (฿) - Thai Baht</option>
-              <option value="AUD">AUD (A$) - Australian Dollar</option>
-              <option value="CAD">CAD (CA$) - Canadian Dollar</option>
+              <!-- Popular currencies -->
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="JPY">JPY (¥)</option>
+              <option value="SGD">SGD (S$)</option>
+              <option value="KHR">KHR (៛)</option>
+              <option value="THB">THB (฿)</option>
+              <option value="AUD">AUD (A$)</option>
+              <option value="CAD">CAD (C$)</option>
+              <option value="CNY">CNY (¥)</option>
+              <option value="HKD">HKD (HK$)</option>
+              <option value="KRW">KRW (₩)</option>
+              <option value="INR">INR (₹)</option>
+              <option value="CHF">CHF (Fr)</option>
+              <option value="NZD">NZD (NZ$)</option>
+              <option value="MYR">MYR (RM)</option>
+              <option value="PHP">PHP (₱)</option>
+              <option value="IDR">IDR (Rp)</option>
+              <option value="VND">VND (₫)</option>
+              <option value="TWD">TWD (NT$)</option>
+              <option value="AED">AED (د.إ)</option>
+              <option value="SAR">SAR (﷼)</option>
+              <option value="ZAR">ZAR (R)</option>
+              <option value="BRL">BRL (R$)</option>
+              <option value="MXN">MXN (Mex$)</option>
+              <option value="RUB">RUB (₽)</option>
+              <option value="TRY">TRY (₺)</option>
+
+              <!-- Asia -->
+              <option value="AFN">AFN (؋)</option>
+              <option value="AMD">AMD (֏)</option>
+              <option value="AZN">AZN (₼)</option>
+              <option value="BHD">BHD (د.ب)</option>
+              <option value="BDT">BDT (৳)</option>
+              <option value="BND">BND (B$)</option>
+              <option value="BTN">BTN (Nu.)</option>
+              <option value="GEL">GEL (₾)</option>
+              <option value="IQD">IQD (ع.د)</option>
+              <option value="IRR">IRR (﷼)</option>
+              <option value="ILS">ILS (₪)</option>
+              <option value="JOD">JOD (د.ا)</option>
+              <option value="KZT">KZT (₸)</option>
+              <option value="KGS">KGS (с)</option>
+              <option value="KPW">KPW (₩)</option>
+              <option value="KWD">KWD (د.ك)</option>
+              <option value="LAK">LAK (₭)</option>
+              <option value="LBP">LBP (ل.ل)</option>
+              <option value="MOP">MOP (MOP$)</option>
+              <option value="MVR">MVR (Rf)</option>
+              <option value="MMK">MMK (K)</option>
+              <option value="MNT">MNT (₮)</option>
+              <option value="NPR">NPR (रू)</option>
+              <option value="OMR">OMR (ر.ع.)</option>
+              <option value="PKR">PKR (₨)</option>
+              <option value="QAR">QAR (ر.ق)</option>
+              <option value="SYP">SYP (£S)</option>
+              <option value="TJS">TJS (ЅМ)</option>
+              <option value="TMT">TMT (m)</option>
+              <option value="UZS">UZS (soʻm)</option>
+              <option value="YER">YER (﷼)</option>
+
+              <!-- Europe -->
+              <option value="ALL">ALL (L)</option>
+              <option value="BAM">BAM (KM)</option>
+              <option value="BYN">BYN (Br)</option>
+              <option value="CZK">CZK (Kč)</option>
+              <option value="DKK">DKK (kr)</option>
+              <option value="HUF">HUF (Ft)</option>
+              <option value="ISK">ISK (kr)</option>
+              <option value="MDL">MDL (L)</option>
+              <option value="MKD">MKD (ден)</option>
+              <option value="NOK">NOK (kr)</option>
+              <option value="PLN">PLN (zł)</option>
+              <option value="RON">RON (lei)</option>
+              <option value="RSD">RSD (дин.)</option>
+              <option value="SEK">SEK (kr)</option>
+              <option value="UAH">UAH (₴)</option>
+
+              <!-- Africa -->
+              <option value="AOA">AOA (Kz)</option>
+              <option value="BIF">BIF (Fr)</option>
+              <option value="BWP">BWP (P)</option>
+              <option value="CDF">CDF (FC)</option>
+              <option value="CVE">CVE (Esc)</option>
+              <option value="DJF">DJF (Fr)</option>
+              <option value="DZD">DZD (د.ج)</option>
+              <option value="EGP">EGP (E£)</option>
+              <option value="ERN">ERN (Nfk)</option>
+              <option value="ETB">ETB (Br)</option>
+              <option value="GHS">GHS (₵)</option>
+              <option value="GMD">GMD (D)</option>
+              <option value="GNF">GNF (Fr)</option>
+              <option value="KES">KES (KSh)</option>
+              <option value="KMF">KMF (Fr)</option>
+              <option value="LRD">LRD (L$)</option>
+              <option value="LSL">LSL (L)</option>
+              <option value="LYD">LYD (ل.د)</option>
+              <option value="MAD">MAD (د.م.)</option>
+              <option value="MGA">MGA (Ar)</option>
+              <option value="MRU">MRU (UM)</option>
+              <option value="MUR">MUR (₨)</option>
+              <option value="MWK">MWK (MK)</option>
+              <option value="MZN">MZN (MT)</option>
+              <option value="NAD">NAD (N$)</option>
+              <option value="NGN">NGN (₦)</option>
+              <option value="RWF">RWF (Fr)</option>
+              <option value="SCR">SCR (₨)</option>
+              <option value="SDG">SDG (ج.س.)</option>
+              <option value="SLE">SLE (Le)</option>
+              <option value="SOS">SOS (Sh)</option>
+              <option value="SSP">SSP (£)</option>
+              <option value="STN">STN (Db)</option>
+              <option value="SZL">SZL (L)</option>
+              <option value="TND">TND (د.ت)</option>
+              <option value="TZS">TZS (TSh)</option>
+              <option value="UGX">UGX (USh)</option>
+              <option value="XAF">XAF (FCFA)</option>
+              <option value="XOF">XOF (CFA)</option>
+              <option value="ZMW">ZMW (ZK)</option>
+              <option value="ZWG">ZWG (ZiG)</option>
+
+              <!-- North America and Caribbean -->
+              <option value="AWG">AWG (ƒ)</option>
+              <option value="BBD">BBD (Bds$)</option>
+              <option value="BMD">BMD (BD$)</option>
+              <option value="BSD">BSD (B$)</option>
+              <option value="BZD">BZD (BZ$)</option>
+              <option value="CRC">CRC (₡)</option>
+              <option value="CUP">CUP ($)</option>
+              <option value="DOP">DOP (RD$)</option>
+              <option value="GTQ">GTQ (Q)</option>
+              <option value="HNL">HNL (L)</option>
+              <option value="HTG">HTG (G)</option>
+              <option value="JMD">JMD (J$)</option>
+              <option value="NIO">NIO (C$)</option>
+              <option value="PAB">PAB (B/.)</option>
+              <option value="SVC">SVC (₡)</option>
+              <option value="TTD">TTD (TT$)</option>
+              <option value="XCD">XCD (EC$)</option>
+              <option value="XCG">XCG (Cg)</option>
+
+              <!-- South America -->
+              <option value="ARS">ARS (AR$)</option>
+              <option value="BOB">BOB (Bs.)</option>
+              <option value="CLP">CLP (CL$)</option>
+              <option value="COP">COP (COL$)</option>
+              <option value="GYD">GYD (G$)</option>
+              <option value="PEN">PEN (S/)</option>
+              <option value="PYG">PYG (₲)</option>
+              <option value="SRD">SRD (Sr$)</option>
+              <option value="UYU">UYU ($U)</option>
+              <option value="VES">VES (Bs.)</option>
+
+              <!-- Oceania and Pacific -->
+              <option value="FJD">FJD (FJ$)</option>
+              <option value="PGK">PGK (K)</option>
+              <option value="SBD">SBD (SI$)</option>
+              <option value="TOP">TOP (T$)</option>
+              <option value="VUV">VUV (VT)</option>
+              <option value="WST">WST (WS$)</option>
+              <option value="XPF">XPF (₣)</option>
             </select>
           </div>
         </div>
@@ -939,6 +1402,7 @@
     const STAFF_CACHE_KEY = 'loan_calc_staff_profile_v1';
     const PRODUCTS_CACHE_KEY = 'loan_calc_products_v1';
     const PRODUCTS_CUSTOMIZED_KEY = 'loan_calc_products_customized_v1';
+    const CUSTOMERS_CACHE_KEY = 'loan_calc_customers_v1';
 
     const DEFAULT_PRODUCTS = [];
 
@@ -950,6 +1414,12 @@
       editingProductId: '',
       pendingDeleteProductId: '',
       products: [],
+      customers: [],
+      editingCustomerId: '',
+      customerSearch: '',
+      customerInputMode: 'dropdown',
+      selectedCustomerPhone: '',
+      activeNav: 'home',
       isGeneratingPdf: false,
       storageMode: 'localStorage',
       storageEngineLabel: 'localStorage (lightweight)',
@@ -970,24 +1440,53 @@
       },
     };
 
-    const CURRENCY_META = {
-      USD: { locale: 'en-US', currency: 'USD', symbol: '$', decimals: 2 },
-      EUR: { locale: 'de-DE', currency: 'EUR', symbol: '€', decimals: 2 },
-      GBP: { locale: 'en-GB', currency: 'GBP', symbol: '£', decimals: 2 },
-      JPY: { locale: 'ja-JP', currency: 'JPY', symbol: '¥', decimals: 0 },
-      SGD: { locale: 'en-SG', currency: 'SGD', symbol: 'S$', decimals: 2 },
-      KHR: { locale: 'km-KH', currency: 'KHR', symbol: '៛', decimals: 0 },
-      THB: { locale: 'th-TH', currency: 'THB', symbol: '฿', decimals: 2 },
-      AUD: { locale: 'en-AU', currency: 'AUD', symbol: 'A$', decimals: 2 },
-      CAD: { locale: 'en-CA', currency: 'CAD', symbol: 'CA$', decimals: 2 },
+    const ZERO_DECIMAL_CURRENCIES = new Set([
+      'JPY', 'KHR', 'KRW', 'VND', 'IDR', 'BIF', 'CDF', 'DJF', 'GNF', 'ISK',
+      'KMF', 'KPW', 'LAK', 'MGA', 'PYG', 'RWF', 'UGX', 'VUV', 'XAF', 'XOF', 'XPF',
+    ]);
+
+    const CURRENCY_SYMBOLS = {
+      USD: '$', EUR: '€', GBP: '£', JPY: '¥', SGD: 'S$', KHR: '៛', THB: '฿', AUD: 'A$', CAD: 'C$',
+      CNY: '¥', HKD: 'HK$', KRW: '₩', INR: '₹', CHF: 'Fr', NZD: 'NZ$', MYR: 'RM', PHP: '₱', IDR: 'Rp',
+      VND: '₫', TWD: 'NT$', AED: 'د.إ', SAR: '﷼', ZAR: 'R', BRL: 'R$', MXN: 'Mex$', RUB: '₽', TRY: '₺',
+      AFN: '؋', AMD: '֏', AZN: '₼', BHD: 'د.ب', BDT: '৳', BND: 'B$', BTN: 'Nu.', GEL: '₾', IQD: 'ع.د',
+      IRR: '﷼', ILS: '₪', JOD: 'د.ا', KZT: '₸', KGS: 'с', KPW: '₩', KWD: 'د.ك', LAK: '₭', LBP: 'ل.ل',
+      MOP: 'MOP$', MVR: 'Rf', MMK: 'K', MNT: '₮', NPR: 'रू', OMR: 'ر.ع.', PKR: '₨', QAR: 'ر.ق', SYP: '£S',
+      TJS: 'ЅМ', TMT: 'm', UZS: 'soʻm', YER: '﷼', ALL: 'L', BAM: 'KM', BYN: 'Br', CZK: 'Kč', DKK: 'kr',
+      HUF: 'Ft', ISK: 'kr', MDL: 'L', MKD: 'ден', NOK: 'kr', PLN: 'zł', RON: 'lei', RSD: 'дин.', SEK: 'kr',
+      UAH: '₴', AOA: 'Kz', BIF: 'Fr', BWP: 'P', CDF: 'FC', CVE: 'Esc', DJF: 'Fr', DZD: 'د.ج', EGP: 'E£',
+      ERN: 'Nfk', ETB: 'Br', GHS: '₵', GMD: 'D', GNF: 'Fr', KES: 'KSh', KMF: 'Fr', LRD: 'L$', LSL: 'L',
+      LYD: 'ل.د', MAD: 'د.م.', MGA: 'Ar', MRU: 'UM', MUR: '₨', MWK: 'MK', MZN: 'MT', NAD: 'N$', NGN: '₦',
+      RWF: 'Fr', SCR: '₨', SDG: 'ج.س.', SLE: 'Le', SOS: 'Sh', SSP: '£', STN: 'Db', SZL: 'L', TND: 'د.ت',
+      TZS: 'TSh', UGX: 'USh', XAF: 'FCFA', XOF: 'CFA', ZMW: 'ZK', ZWG: 'ZiG', AWG: 'ƒ', BBD: 'Bds$',
+      BMD: 'BD$', BSD: 'B$', BZD: 'BZ$', CRC: '₡', CUP: '$', DOP: 'RD$', GTQ: 'Q', HNL: 'L', HTG: 'G',
+      JMD: 'J$', NIO: 'C$', PAB: 'B/.', SVC: '₡', TTD: 'TT$', XCD: 'EC$', XCG: 'Cg', ARS: 'AR$', BOB: 'Bs.',
+      CLP: 'CL$', COP: 'COL$', GYD: 'G$', PEN: 'S/', PYG: '₲', SRD: 'Sr$', UYU: '$U', VES: 'Bs.',
+      FJD: 'FJ$', PGK: 'K', SBD: 'SI$', TOP: 'T$', VUV: 'VT', WST: 'WS$', XPF: '₣',
     };
+
+    const CURRENCY_META = Object.fromEntries(
+      Object.entries(CURRENCY_SYMBOLS).map(([code, symbol]) => [
+        code,
+        {
+          locale: code === 'KHR' ? 'km-KH' : code === 'JPY' ? 'ja-JP' : 'en-US',
+          currency: code,
+          symbol,
+          decimals: ZERO_DECIMAL_CURRENCIES.has(code) ? 0 : 2,
+        },
+      ])
+    );
 
     const els = {
       currencySelect: document.getElementById('currencySelect'),
       productSelect: document.getElementById('productSelect'),
       productLimitHint: document.getElementById('productLimitHint'),
       customerName: document.getElementById('customerName'),
-      customerPhone: document.getElementById('customerPhone'),
+      btnToggleCustomerInputMode: document.getElementById('btnToggleCustomerInputMode'),
+      btnOpenCustomerSearchList: document.getElementById('btnOpenCustomerSearchList'),
+      customerSearchDropdown: document.getElementById('customerSearchDropdown'),
+      customerSearchDropdownList: document.getElementById('customerSearchDropdownList'),
+      customerSelectedMeta: document.getElementById('customerSelectedMeta'),
       loanAmount: document.getElementById('loanAmount'),
       downPaymentValue: document.getElementById('downPaymentValue'),
       downPaymentModeSelect: document.getElementById('downPaymentModeSelect'),
@@ -1069,33 +1568,33 @@
       staffPhoneInput: document.getElementById('staffPhoneInput'),
       staffEmailInput: document.getElementById('staffEmailInput'),
       btnToggleProductEdit: document.getElementById('btnToggleProductEdit'),
-      btnOpenAddProductModal: document.getElementById('btnOpenAddProductModal'),
-      btnExportProductsJson: document.getElementById('btnExportProductsJson'),
-      btnImportProductsJson: document.getElementById('btnImportProductsJson'),
-      productJsonFileInput: document.getElementById('productJsonFileInput'),
-      productActionsHeader: document.getElementById('productActionsHeader'),
-      productCountBadge: document.getElementById('productCountBadge'),
-      productModal: document.getElementById('productModal'),
-      productModalTitle: document.getElementById('productModalTitle'),
-      btnCloseProductModal: document.getElementById('btnCloseProductModal'),
-      productForm: document.getElementById('productForm'),
-      productNameInput: document.getElementById('productNameInput'),
-      productMinLoanInput: document.getElementById('productMinLoanInput'),
-      productMaxLoanInput: document.getElementById('productMaxLoanInput'),
-      productNoMaxLimitCheckbox: document.getElementById('productNoMaxLimitCheckbox'),
-      productMinTenorInput: document.getElementById('productMinTenorInput'),
-      productMaxTenorInput: document.getElementById('productMaxTenorInput'),
-      productNoMaxTenorLimitCheckbox: document.getElementById('productNoMaxTenorLimitCheckbox'),
-      productMaxTenorUnitSelect: document.getElementById('productMaxTenorUnitSelect'),
-      productMinRateInput: document.getElementById('productMinRateInput'),
-      productMaxRateInput: document.getElementById('productMaxRateInput'),
-      productNoMaxRateLimitCheckbox: document.getElementById('productNoMaxRateLimitCheckbox'),
-      productRateBasisSelect: document.getElementById('productRateBasisSelect'),
-      productCurrencySelect: document.getElementById('productCurrencySelect'),
-      productModalError: document.getElementById('productModalError'),
-      btnAddProduct: document.getElementById('btnAddProduct'),
-      btnCancelEditProduct: document.getElementById('btnCancelEditProduct'),
-      productList: document.getElementById('productList'),
+      brandModalError: document.getElementById('brandModalError'),
+      sidebarDrawer: document.getElementById('sidebarDrawer'),
+      sidebarPanel: document.getElementById('sidebarPanel'),
+      sidebarBackdrop: document.getElementById('sidebarBackdrop'),
+      btnOpenSidebar: document.getElementById('btnOpenSidebar'),
+      btnCloseSidebar: document.getElementById('btnCloseSidebar'),
+      sidebarBrandTitle: document.getElementById('sidebarBrandTitle'),
+      sidebarCustomerCount: document.getElementById('sidebarCustomerCount'),
+      settingsSectionProfile: document.getElementById('settingsSectionProfile'),
+      settingsSectionBrand: document.getElementById('settingsSectionBrand'),
+      settingsSectionProducts: document.getElementById('settingsSectionProducts'),
+      customersPanel: document.getElementById('customersPanel'),
+      btnCloseCustomersPanel: document.getElementById('btnCloseCustomersPanel'),
+      btnOpenCustomerModal: document.getElementById('btnOpenCustomerModal'),
+      customerSearchInput: document.getElementById('customerSearchInput'),
+      customerCountBadge: document.getElementById('customerCountBadge'),
+      customerList: document.getElementById('customerList'),
+      customerModal: document.getElementById('customerModal'),
+      customerModalTitle: document.getElementById('customerModalTitle'),
+      btnCloseCustomerModal: document.getElementById('btnCloseCustomerModal'),
+      btnCancelCustomerModal: document.getElementById('btnCancelCustomerModal'),
+      customerForm: document.getElementById('customerForm'),
+      customerModalName: document.getElementById('customerModalName'),
+      customerModalPhone: document.getElementById('customerModalPhone'),
+      customerModalIdNo: document.getElementById('customerModalIdNo'),
+      customerModalAddress: document.getElementById('customerModalAddress'),
+      errCustomerModalName: document.getElementById('errCustomerModalName'),
       statusBanner: document.getElementById('statusBanner'),
       settingsToast: document.getElementById('settingsToast'),
       consentDialog: document.getElementById('consentDialog'),
@@ -1446,8 +1945,240 @@
       return ok;
     }
 
-    function saveBrandCache() {
-      return writeStorageItem(BRAND_CACHE_KEY, JSON.stringify(state.brand));
+    function loadCustomersCache() {
+      try {
+        const raw = readStorageItem(CUSTOMERS_CACHE_KEY);
+        if (!raw) { state.customers = []; return; }
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) { state.customers = []; return; }
+        state.customers = parsed
+          .filter((c) => c && typeof c.name === 'string' && c.name.trim())
+          .map((c, idx) => ({
+            id: typeof c.id === 'string' && c.id ? c.id : `cus-${idx}-${Date.now()}`,
+            name: c.name.trim(),
+            phone: typeof c.phone === 'string' ? c.phone.trim() : '',
+            idNo: typeof c.idNo === 'string' ? c.idNo.trim() : '',
+            address: typeof c.address === 'string' ? c.address.trim() : '',
+          }));
+      } catch (_) {
+        state.customers = [];
+      }
+    }
+
+    function saveCustomersCache() {
+      return writeStorageItem(CUSTOMERS_CACHE_KEY, JSON.stringify(state.customers));
+    }
+
+    function syncSidebarActiveNav(activeKey) {
+      state.activeNav = activeKey;
+      document.querySelectorAll('.sidebar-nav-btn').forEach((btn) => {
+        const isActive = btn.getAttribute('data-nav') === activeKey;
+        btn.classList.toggle('brand-primary-soft-btn', isActive);
+        btn.classList.toggle('text-slate-700', !isActive);
+      });
+      if (els.sidebarCustomerCount) {
+        els.sidebarCustomerCount.textContent = String(state.customers.length);
+      }
+      if (els.sidebarBrandTitle) {
+        els.sidebarBrandTitle.textContent = (state.brand && state.brand.title) || 'Loan Calculator';
+      }
+    }
+
+    function openSidebar() {
+      if (!els.sidebarDrawer || !els.sidebarPanel) return;
+      syncSidebarActiveNav(state.activeNav);
+      els.sidebarPanel.classList.remove('drawer-exit');
+      els.sidebarPanel.classList.add('drawer-enter');
+      els.sidebarDrawer.classList.remove('hidden');
+      updateNativeDialogState();
+    }
+
+    function closeSidebar() {
+      if (!els.sidebarDrawer || !els.sidebarPanel) return;
+      els.sidebarPanel.classList.remove('drawer-enter');
+      els.sidebarPanel.classList.add('drawer-exit');
+      setTimeout(() => {
+        if (els.sidebarDrawer && els.sidebarPanel && els.sidebarPanel.classList.contains('drawer-exit')) {
+          els.sidebarDrawer.classList.add('hidden');
+          els.sidebarPanel.classList.remove('drawer-exit');
+        }
+        updateNativeDialogState();
+      }, 175);
+    }
+
+    function setSettingsSectionFocus(sectionKey) {
+      const showProfileAndBrand = !sectionKey || sectionKey === 'profile' || sectionKey === 'branding';
+      if (els.settingsSectionProfile) els.settingsSectionProfile.classList.toggle('hidden', !showProfileAndBrand);
+      if (els.settingsSectionBrand) els.settingsSectionBrand.classList.remove('hidden');
+      if (els.settingsSectionProducts) els.settingsSectionProducts.classList.toggle('hidden', sectionKey && sectionKey !== 'products');
+      const titleEl = document.getElementById('settingsScreenTitle');
+      if (titleEl) {
+        if (sectionKey === 'profile' || sectionKey === 'branding') titleEl.textContent = 'My Profile';
+        else if (sectionKey === 'products') titleEl.textContent = 'Loan Product';
+        else titleEl.textContent = 'Settings';
+      }
+    }
+
+    function openCustomersPanel() {
+      if (!els.customersPanel) return;
+      renderCustomersList();
+      els.customersPanel.classList.remove('hidden', 'settings-exit');
+      els.customersPanel.classList.add('settings-enter');
+      syncSidebarActiveNav('customers');
+      updateNativeDialogState();
+    }
+
+    function closeCustomersPanel() {
+      if (!els.customersPanel) return;
+      els.customersPanel.classList.remove('settings-enter');
+      els.customersPanel.classList.add('settings-exit');
+      setTimeout(() => {
+        if (els.customersPanel && els.customersPanel.classList.contains('settings-exit')) {
+          els.customersPanel.classList.add('hidden');
+          els.customersPanel.classList.remove('settings-exit');
+        }
+        syncSidebarActiveNav('home');
+        updateNativeDialogState();
+      }, 180);
+    }
+
+    function openCustomerModal(customerId = '') {
+      state.editingCustomerId = customerId || '';
+      if (els.errCustomerModalName) { els.errCustomerModalName.textContent = ''; els.errCustomerModalName.classList.add('hidden'); }
+      const existing = customerId ? state.customers.find((c) => c.id === customerId) : null;
+      if (els.customerModalTitle) els.customerModalTitle.textContent = existing ? 'Edit Customer' : 'Add Customer';
+      if (els.customerModalName) els.customerModalName.value = existing ? existing.name : '';
+      if (els.customerModalPhone) els.customerModalPhone.value = existing ? existing.phone : '';
+      if (els.customerModalIdNo) els.customerModalIdNo.value = existing ? existing.idNo : '';
+      if (els.customerModalAddress) els.customerModalAddress.value = existing ? existing.address : '';
+      if (els.customerModal) els.customerModal.classList.remove('hidden');
+      if (els.customerModalName) els.customerModalName.focus();
+      updateNativeDialogState();
+    }
+
+    function closeCustomerModal() {
+      state.editingCustomerId = '';
+      if (els.customerModal) els.customerModal.classList.add('hidden');
+      updateNativeDialogState();
+    }
+
+    function renderCustomersList() {
+      if (!els.customerList) return;
+      const q = (state.customerSearch || '').trim().toLowerCase();
+      const filtered = state.customers.filter((c) => {
+        if (!q) return true;
+        return (
+          c.name.toLowerCase().includes(q) ||
+          (c.phone || '').toLowerCase().includes(q) ||
+          (c.idNo || '').toLowerCase().includes(q) ||
+          (c.address || '').toLowerCase().includes(q)
+        );
+      });
+      if (els.customerCountBadge) {
+        els.customerCountBadge.textContent = `${filtered.length} customer${filtered.length === 1 ? '' : 's'}`;
+      }
+      if (els.sidebarCustomerCount) {
+        els.sidebarCustomerCount.textContent = String(state.customers.length);
+      }
+      if (!filtered.length) {
+        els.customerList.innerHTML = `<div class="col-span-full py-14 text-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/50"><p class="text-sm font-bold text-slate-800">${q ? 'No matching customers' : 'No customers yet'}</p><p class="text-xs text-slate-500 mt-1">${q ? 'Try a different search keyword.' : 'Click "Add Customer" to save customer details for loans.'}</p></div>`;
+        return;
+      }
+      els.customerList.innerHTML = filtered.map((c) => `
+        <div class="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-sm flex flex-col justify-between gap-3">
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(c.name)}</h4>
+              ${c.idNo ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-slate-100 text-slate-600 shrink-0">${escapeHtml(c.idNo)}</span>` : ''}
+            </div>
+            <p class="text-xs text-slate-600 truncate">${escapeHtml(c.phone || 'No phone number')}</p>
+            <p class="text-xs text-slate-400 truncate">${escapeHtml(c.address || 'No address')}</p>
+          </div>
+          <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
+            <button type="button" data-use-customer="${escapeHtml(c.id)}" class="brand-primary-soft-btn flex-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition">Use in Loan</button>
+            <button type="button" data-edit-customer="${escapeHtml(c.id)}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Edit</button>
+            <button type="button" data-delete-customer="${escapeHtml(c.id)}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-600 hover:bg-rose-100 transition">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setCustomerInputMode(mode) {
+      state.customerInputMode = mode === 'text' ? 'text' : 'dropdown';
+      const isText = state.customerInputMode === 'text';
+      if (els.btnToggleCustomerInputMode) {
+        els.btnToggleCustomerInputMode.textContent = isText ? 'Search List' : 'Text Input';
+      }
+      if (els.btnOpenCustomerSearchList) {
+        els.btnOpenCustomerSearchList.classList.toggle('hidden', isText);
+      }
+      if (els.customerName) {
+        els.customerName.placeholder = isText ? 'e.g., Sokha Chan' : 'Search saved customer...';
+      }
+      if (isText) {
+        closeCustomerSearchDropdown();
+      }
+    }
+
+    function closeCustomerSearchDropdown() {
+      if (els.customerSearchDropdown) {
+        els.customerSearchDropdown.classList.add('hidden');
+      }
+    }
+
+    function updateSelectedCustomerMeta(customer = null) {
+      if (!els.customerSelectedMeta) return;
+      const parts = [];
+      const idNo = customer && customer.idNo ? String(customer.idNo).trim() : '';
+      const phone = customer && customer.phone ? String(customer.phone).trim() : (state.selectedCustomerPhone || '').trim();
+      if (idNo) parts.push(`ID No.: ${idNo}`);
+      if (phone) parts.push(`Phone: ${phone}`);
+      if (!parts.length) {
+        els.customerSelectedMeta.textContent = '';
+        els.customerSelectedMeta.classList.add('hidden');
+        return;
+      }
+      els.customerSelectedMeta.textContent = parts.join(' · ');
+      els.customerSelectedMeta.classList.remove('hidden');
+    }
+
+    function renderCustomerSearchDropdown() {
+      if (!els.customerSearchDropdown || !els.customerSearchDropdownList || state.customerInputMode === 'text') return;
+      const query = (els.customerName && els.customerName.value || '').trim().toLowerCase();
+      const matches = state.customers.filter((c) => {
+        if (!query) return true;
+        return (
+          c.name.toLowerCase().includes(query) ||
+          (c.phone || '').toLowerCase().includes(query) ||
+          (c.idNo || '').toLowerCase().includes(query)
+        );
+      });
+
+      if (!matches.length) {
+        els.customerSearchDropdownList.innerHTML = `
+          <li class="px-3 py-3 text-center">
+            <p class="text-xs font-semibold text-slate-700">${state.customers.length ? 'No matching customers' : 'No saved customers yet'}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Switch to Text Input or add customers in the menu.</p>
+          </li>
+        `;
+      } else {
+        els.customerSearchDropdownList.innerHTML = matches.map((c) => `
+          <li>
+            <button
+              type="button"
+              data-select-customer="${escapeHtml(c.id)}"
+              class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left hover:bg-indigo-50 transition"
+            >
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(c.name)}</p>
+                <p class="text-[11px] text-slate-500 truncate">${escapeHtml([c.idNo, c.phone].filter(Boolean).join(' · ') || 'Saved customer')}</p>
+              </div>
+            </button>
+          </li>
+        `).join('');
+      }
+
+      els.customerSearchDropdown.classList.remove('hidden');
     }
 
     function syncStaffDraftFromSaved() {
@@ -1871,7 +2602,8 @@
       state.selectedProductId = '';
       if (els.productSelect) els.productSelect.value = '';
       if (els.customerName) els.customerName.value = 'Sokha Chan';
-      if (els.customerPhone) els.customerPhone.value = '+855 12 345 678';
+      state.selectedCustomerPhone = '+855 12 345 678';
+      updateSelectedCustomerMeta({ idNo: '', phone: '+855 12 345 678' });
       if (els.loanAmount) els.loanAmount.value = '25000';
       setDownPaymentMode('percent');
       if (els.downPaymentValue) els.downPaymentValue.value = '20';
@@ -1892,7 +2624,8 @@
       clearAllFieldErrors();
       state.selectedProductId = '';
       if (els.customerName) els.customerName.value = '';
-      if (els.customerPhone) els.customerPhone.value = '';
+      state.selectedCustomerPhone = '';
+      updateSelectedCustomerMeta(null);
       if (els.currencySelect) els.currencySelect.value = 'USD';
       if (els.productSelect) els.productSelect.value = '';
       if (els.loanAmount) els.loanAmount.value = '';
@@ -1926,7 +2659,7 @@
       const title = (state.brand && state.brand.title) || 'Loan Calculator & Payment Schedule';
       const subtitle = (state.brand && state.brand.subtitle) || '';
       const customerName = (els.customerName && els.customerName.value.trim()) || '-';
-      const customerPhone = (els.customerPhone && els.customerPhone.value.trim()) || '-';
+      const customerPhone = state.selectedCustomerPhone || '-';
       const staffCredit = getStaffCreditLine();
 
       let y = 40;
@@ -2126,83 +2859,6 @@
       }
     }
 
-    function shareSchedule() {
-      const calc = state.lastCalculation;
-      if (!calc || !calc.schedule || !calc.schedule.length || calc.requestedLoan <= 0) {
-        showAppToast('Nothing to Share', 'Calculate a loan schedule first.', 'error');
-        return;
-      }
-
-      const bridge = window.AndroidBridge;
-      const filename = `loan-schedule-${getTodayIsoDate()}.pdf`;
-
-      try {
-        const dataUrl = buildSchedulePdfDataUrl();
-        if (!dataUrl) {
-          showAppToast('PDF Library Missing', 'Could not load jsPDF. Check internet connection.', 'error');
-          return;
-        }
-
-        if (bridge && typeof bridge.savePdfToBase64 === 'function') {
-          const savedName = bridge.savePdfToBase64(dataUrl, filename);
-          if (savedName) {
-            if (isSavedPdfsOpen) renderSavedPdfsList();
-            if (typeof bridge.shareSavedPdf === 'function') {
-              const shared = bridge.shareSavedPdf(savedName);
-              if (shared !== false) {
-                showAppToast('Saved & Shared', `Saved ${savedName} and opened share sheet.`, 'share');
-                return;
-              }
-            }
-            if (typeof bridge.sharePdfBase64 === 'function') {
-              const shared = bridge.sharePdfBase64(dataUrl, savedName);
-              if (shared !== false) {
-                showAppToast('Saved & Shared', `Saved ${savedName} and opened share sheet.`, 'share');
-                return;
-              }
-            }
-            showAppToast('PDF Saved', `Saved ${savedName} to private storage.`, 'download');
-            return;
-          }
-          showAppToast('Save Failed', 'Could not save PDF before sharing.', 'error');
-          return;
-        }
-
-        if (bridge && typeof bridge.sharePdfBase64 === 'function') {
-          const shared = bridge.sharePdfBase64(dataUrl, filename);
-          if (shared !== false) {
-            showAppToast('Sharing PDF', `Sharing ${filename}.`, 'share');
-            return;
-          }
-        }
-
-        // Browser / non-WebView fallback: download PDF first, then try Web Share if supported
-        const link = document.createElement('a');
-        link.href = dataUrl;
-        link.download = filename;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-
-        if (navigator.share && typeof navigator.canShare === 'function') {
-          const base64Part = dataUrl.split(',')[1] || '';
-          const binary = atob(base64Part);
-          const bytes = new Uint8Array(binary.length);
-          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-          const file = new File([bytes], filename, { type: 'application/pdf' });
-          if (navigator.canShare({ files: [file] })) {
-            navigator.share({ title: document.title, files: [file] }).catch(() => {});
-            return;
-          }
-        }
-
-        showAppToast('Downloaded', `Saved ${filename} for sharing.`, 'download');
-      } catch (err) {
-        console.error('PDF save & share failed:', err);
-        showAppToast('Share Failed', 'Could not save and share the PDF.', 'error');
-      }
-    }
-
     function getTodayIsoDate() {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -2289,10 +2945,13 @@
         (document.getElementById('consentDialog') && !document.getElementById('consentDialog').classList.contains('hidden')) ||
         (document.getElementById('materialCalendarDialog') && !document.getElementById('materialCalendarDialog').classList.contains('hidden')) ||
         document.querySelector('.custom-select-dialog:not(.hidden)') ||
+        (document.getElementById('customerModal') && !document.getElementById('customerModal').classList.contains('hidden')) ||
         (document.getElementById('productModal') && !document.getElementById('productModal').classList.contains('hidden')) ||
         (document.getElementById('savedPdfsModal') && !document.getElementById('savedPdfsModal').classList.contains('hidden')) ||
+        (document.getElementById('customersPanel') && !document.getElementById('customersPanel').classList.contains('hidden')) ||
         (document.getElementById('brandPanel') && !document.getElementById('brandPanel').classList.contains('hidden')) ||
-        (document.getElementById('resultScreen') && !document.getElementById('resultScreen').classList.contains('hidden'))
+        (document.getElementById('resultScreen') && !document.getElementById('resultScreen').classList.contains('hidden')) ||
+        (els.sidebarDrawer && !els.sidebarDrawer.classList.contains('hidden'))
       );
     }
 
@@ -2309,10 +2968,13 @@
       if (calendar && !calendar.classList.contains('hidden')) { closeMaterialCalendar(true); return true; }
       const dropdown = document.querySelector('.custom-select-dialog:not(.hidden)');
       if (dropdown) { closeCustomDropdown(true); return true; }
+      if (els.customerModal && !els.customerModal.classList.contains('hidden')) { closeCustomerModal(); return true; }
       const product = document.getElementById('productModal');
       if (product && !product.classList.contains('hidden')) { closeProductModal(); return true; }
       const pdfModal = document.getElementById('savedPdfsModal');
       if (pdfModal && !pdfModal.classList.contains('hidden')) { closeSavedPdfsModal(); return true; }
+      if (els.customersPanel && !els.customersPanel.classList.contains('hidden')) { closeCustomersPanel(); return true; }
+      if (els.sidebarDrawer && !els.sidebarDrawer.classList.contains('hidden')) { closeSidebar(); return true; }
       const brand = document.getElementById('brandPanel');
       if (brand && !brand.classList.contains('hidden')) { els.btnCloseBrand ? els.btnCloseBrand.click() : toggleBrandPanel(false); return true; }
       const result = document.getElementById('resultScreen');
@@ -2641,18 +3303,20 @@
       return errors;
     }
 
-    [els.currencySelect, els.customerName, els.customerPhone, els.loanAmount, els.downPaymentValue, els.interestRate, els.tenorValue, els.additionalFee, els.feeTreatment, els.formulaType, els.startDate].forEach((input) => {
+    // Only clear inline validation errors while typing/changing fields;
+    // calculation and table rendering run explicitly when Calculate is clicked.
+    [els.currencySelect, els.customerName, els.loanAmount, els.downPaymentValue, els.interestRate, els.tenorValue, els.additionalFee, els.feeTreatment, els.formulaType, els.startDate].forEach((input) => {
       if (!input) return;
-      input.addEventListener('input', () => {
+      const clearFieldErrorOnEdit = () => {
         if (input === els.loanAmount) setFieldError('loanAmount', '');
         if (input === els.downPaymentValue) setFieldError('downPaymentValue', '');
         if (input === els.interestRate) setFieldError('interestRate', '');
         if (input === els.tenorValue) setFieldError('tenorValue', '');
         if (input === els.additionalFee) setFieldError('additionalFee', '');
         if (input === els.startDate) setFieldError('startDate', '');
-        calculateAndRender();
-      });
-      input.addEventListener('change', calculateAndRender);
+      };
+      input.addEventListener('input', clearFieldErrorOnEdit);
+      input.addEventListener('change', clearFieldErrorOnEdit);
     });
 
     if (els.btnBrandSettings) els.btnBrandSettings.addEventListener('click', () => { setBrandEditMode(false); setStaffEditMode(false); setProductsEditMode(false); syncBrandDraftFromSaved(); syncStaffDraftFromSaved(); applyBranding(); toggleBrandPanel(true); });
@@ -2855,103 +3519,180 @@
       const entry = PRODUCT_FIELD_ERROR_MAP[key];
       if (!entry) return;
       if (entry.input) {
-        if (message) { entry.input.classList.remove('border-slate-300', 'focus:ring-indigo-500'); entry.input.classList.add('border-rose-500', 'ring-2', 'ring-rose-500/20', 'focus:ring-rose-500'); }
-        else { entry.input.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/20', 'focus:ring-rose-500'); entry.input.classList.add('border-slate-300', 'focus:ring-indigo-500'); }
+        if (message) {
+          entry.input.classList.remove('border-slate-300', 'focus:ring-indigo-500');
+          entry.input.classList.add('border-rose-500', 'ring-2', 'ring-rose-500/20', 'focus:ring-rose-500');
+          entry.input.setAttribute('aria-invalid', 'true');
+        } else {
+          entry.input.classList.remove('border-rose-500', 'ring-2', 'ring-rose-500/20', 'focus:ring-rose-500');
+          entry.input.classList.add('border-slate-300', 'focus:ring-indigo-500');
+          entry.input.removeAttribute('aria-invalid');
+        }
       }
-      if (entry.errorEl) { entry.errorEl.textContent = message || ''; entry.errorEl.classList.toggle('hidden', !message); }
+      if (entry.errorEl) {
+        entry.errorEl.textContent = message || '';
+        entry.errorEl.classList.toggle('hidden', !message);
+      }
     }
 
-    function clearAllProductFieldErrors() { Object.keys(PRODUCT_FIELD_ERROR_MAP).forEach((key) => setProductFieldError(key, '')); }
+    function clearAllProductFieldErrors() {
+      Object.keys(PRODUCT_FIELD_ERROR_MAP).forEach((key) => setProductFieldError(key, ''));
+    }
 
-    if (els.productForm) {
-      const syncNoLimitPair = (checkbox, input, errorKey, focusOnEnable = false) => {
-        if (!checkbox || !input) return;
-        input.disabled = Boolean(checkbox.checked);
-        if (input.disabled) { input.value = ''; if (errorKey) setProductFieldError(errorKey, ''); }
-        else if (focusOnEnable) input.focus();
-      };
-      [els.productNoMaxLimitCheckbox, els.productNoMaxTenorLimitCheckbox, els.productNoMaxRateLimitCheckbox].forEach((cb) => {
-        if (cb) cb.addEventListener('change', () => {
-          syncNoLimitPair(els.productNoMaxLimitCheckbox, els.productMaxLoanInput, 'maxLoan', cb.id === 'productNoMaxLimitCheckbox');
-          syncNoLimitPair(els.productNoMaxTenorLimitCheckbox, els.productMaxTenorInput, 'maxTenor', cb.id === 'productNoMaxTenorLimitCheckbox');
-          syncNoLimitPair(els.productNoMaxRateLimitCheckbox, els.productMaxRateInput, 'maxRate', cb.id === 'productNoMaxRateLimitCheckbox');
-        });
+    if (els.btnBrandSettings) els.btnBrandSettings.addEventListener('click', () => { setSettingsSectionFocus(''); setBrandEditMode(false); setStaffEditMode(false); setProductsEditMode(false); syncBrandDraftFromSaved(); syncStaffDraftFromSaved(); applyBranding(); toggleBrandPanel(true); syncSidebarActiveNav('branding'); });
+    if (els.btnOpenSidebar) els.btnOpenSidebar.addEventListener('click', openSidebar);
+    if (els.btnCloseSidebar) els.btnCloseSidebar.addEventListener('click', closeSidebar);
+    if (els.sidebarBackdrop) els.sidebarBackdrop.addEventListener('click', closeSidebar);
+    document.querySelectorAll('.sidebar-nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nav = btn.getAttribute('data-nav');
+        closeSidebar();
+        setTimeout(() => {
+          if (nav === 'home') {
+            if (els.customersPanel && !els.customersPanel.classList.contains('hidden')) closeCustomersPanel();
+            if (els.brandPanel && !els.brandPanel.classList.contains('hidden')) toggleBrandPanel(false);
+            if (els.resultScreen && !els.resultScreen.classList.contains('hidden')) toggleResultScreen(false);
+            syncSidebarActiveNav('home');
+          } else if (nav === 'customers') {
+            openCustomersPanel();
+          } else if (nav === 'profile' || nav === 'branding' || nav === 'products') {
+            setSettingsSectionFocus(nav);
+            setBrandEditMode(false);
+            setStaffEditMode(false);
+            setProductsEditMode(false);
+            syncBrandDraftFromSaved();
+            syncStaffDraftFromSaved();
+            applyBranding();
+            toggleBrandPanel(true);
+            syncSidebarActiveNav(nav);
+          }
+        }, 180);
       });
-      Object.entries(PRODUCT_FIELD_ERROR_MAP).forEach(([key, entry]) => {
-        if (entry && entry.input) entry.input.addEventListener('input', () => setProductFieldError(key, ''));
+    });
+    if (els.btnCloseCustomersPanel) els.btnCloseCustomersPanel.addEventListener('click', closeCustomersPanel);
+    if (els.btnOpenCustomerModal) els.btnOpenCustomerModal.addEventListener('click', () => openCustomerModal(''));
+    if (els.btnCloseCustomerModal) els.btnCloseCustomerModal.addEventListener('click', closeCustomerModal);
+    if (els.btnCancelCustomerModal) els.btnCancelCustomerModal.addEventListener('click', closeCustomerModal);
+    if (els.customerModal) {
+      els.customerModal.addEventListener('click', (e) => {
+        if (e.target === els.customerModal) closeCustomerModal();
       });
-      els.productForm.addEventListener('submit', (e) => {
+    }
+    if (els.customerSearchInput) {
+      els.customerSearchInput.addEventListener('input', (e) => {
+        state.customerSearch = e.target.value || '';
+        renderCustomersList();
+      });
+    }
+    if (els.customerForm) {
+      els.customerForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        clearAllProductFieldErrors();
-        const errors = {};
-        const name = (els.productNameInput.value || '').trim();
-        if (!name) errors.name = 'Please enter a loan product name.';
-        const minLoan = parseFloat(els.productMinLoanInput.value.trim());
-        if (!Number.isFinite(minLoan) || minLoan < 0) errors.minLoan = 'Enter a minimum loan amount (0 or higher).';
-        const noMaxLoan = Boolean(els.productNoMaxLimitCheckbox.checked);
-        const maxLoan = noMaxLoan ? null : parseFloat(els.productMaxLoanInput.value.trim());
-        if (!noMaxLoan && (!Number.isFinite(maxLoan) || maxLoan <= 0 || maxLoan < minLoan)) errors.maxLoan = 'Invalid maximum loan amount.';
-        const minTenor = parseInt(els.productMinTenorInput.value.trim(), 10);
-        if (!Number.isFinite(minTenor) || minTenor <= 0) errors.minTenor = 'Enter a minimum tenor (1 or higher).';
-        const noMaxTenor = Boolean(els.productNoMaxTenorLimitCheckbox.checked);
-        const maxTenor = noMaxTenor ? null : parseInt(els.productMaxTenorInput.value.trim(), 10);
-        if (!noMaxTenor && (!Number.isFinite(maxTenor) || maxTenor <= 0 || maxTenor < minTenor)) errors.maxTenor = 'Invalid maximum tenor.';
-        const minRate = parseFloat(els.productMinRateInput.value.trim());
-        if (!Number.isFinite(minRate) || minRate < 0) errors.minRate = 'Enter a minimum interest rate (0 or higher).';
-        const noMaxRate = Boolean(els.productNoMaxRateLimitCheckbox.checked);
-        const maxRate = noMaxRate ? null : parseFloat(els.productMaxRateInput.value.trim());
-        if (!noMaxRate && (!Number.isFinite(maxRate) || maxRate < 0 || maxRate < minRate)) errors.maxRate = 'Invalid maximum interest rate.';
-
-        const entries = Object.entries(errors);
-        if (entries.length) {
-          entries.forEach(([k, msg]) => setProductFieldError(k, msg));
-          const first = PRODUCT_FIELD_ERROR_MAP[entries[0][0]];
-          if (first && first.input) first.input.focus();
+        const name = (els.customerModalName && els.customerModalName.value || '').trim();
+        if (!name) {
+          if (els.errCustomerModalName) {
+            els.errCustomerModalName.textContent = 'Please enter a customer name.';
+            els.errCustomerModalName.classList.remove('hidden');
+          }
+          if (els.customerModalName) els.customerModalName.focus();
           return;
         }
-        const isEditing = Boolean(state.editingProductId);
-        const editingId = state.editingProductId;
-        const pendingProduct = {
+        if (els.errCustomerModalName) {
+          els.errCustomerModalName.textContent = '';
+          els.errCustomerModalName.classList.add('hidden');
+        }
+        const payload = {
           name,
-          currency: CURRENCY_META[els.productCurrencySelect.value] ? els.productCurrencySelect.value : 'USD',
-          minLoan, maxLoan, minTenor, maxTenor: maxTenor ?? 12,
-          tenorUnit: els.productMaxTenorUnitSelect.value === 'years' ? 'years' : 'months',
-          minRate, maxRate: maxRate ?? 0,
-          rateBasis: els.productRateBasisSelect.value === 'month' ? 'month' : 'year',
+          phone: (els.customerModalPhone && els.customerModalPhone.value || '').trim(),
+          idNo: (els.customerModalIdNo && els.customerModalIdNo.value || '').trim(),
+          address: (els.customerModalAddress && els.customerModalAddress.value || '').trim(),
         };
-        openConsentDialog({
-          title: isEditing ? 'Save Loan Product' : 'Add Loan Product',
-          message: isEditing ? `Save updates to "${name}"?` : `Add new loan product "${name}"?`,
-          confirmLabel: isEditing ? 'Save Product' : 'Add Product',
-          onConfirm: () => applyProductSave({ isEditing, editingId, pendingProduct }),
-        });
+        if (state.editingCustomerId) {
+          state.customers = state.customers.map((c) => (
+            c.id === state.editingCustomerId ? { ...c, ...payload } : c
+          ));
+          showAppToast('Customer Updated', `Updated ${name}.`, 'success');
+        } else {
+          const newCustomer = {
+            id: `cus-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+            ...payload,
+          };
+          state.customers.unshift(newCustomer);
+          showAppToast('Customer Added', `Saved ${name}.`, 'success');
+        }
+        saveCustomersCache();
+        closeCustomerModal();
+        renderCustomersList();
+        syncSidebarActiveNav('customers');
       });
     }
+    if (els.btnOpenCustomerSearchList) {
+      els.btnOpenCustomerSearchList.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (state.customerInputMode === 'text') return;
+        if (els.customerSearchDropdown && !els.customerSearchDropdown.classList.contains('hidden')) {
+          closeCustomerSearchDropdown();
+        } else {
+          renderCustomerSearchDropdown();
+        }
+      });
+    }
+    if (els.customerName) {
+      els.customerName.addEventListener('focus', () => {
+        if (state.customerInputMode === 'dropdown') renderCustomerSearchDropdown();
+      });
+      els.customerName.addEventListener('input', () => {
+        state.selectedCustomerPhone = '';
+        updateSelectedCustomerMeta(null);
+        if (state.customerInputMode === 'dropdown') renderCustomerSearchDropdown();
+      });
+    }
+    if (els.customerSearchDropdownList) {
+      els.customerSearchDropdownList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-select-customer]');
+        if (!btn) return;
+        const cus = state.customers.find((c) => c.id === btn.getAttribute('data-select-customer'));
+        if (!cus) return;
+        if (els.customerName) els.customerName.value = cus.name;
+        state.selectedCustomerPhone = cus.phone || '';
+        updateSelectedCustomerMeta(cus);
+        closeCustomerSearchDropdown();
+      });
+    }
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#customerSearchDropdown') && !e.target.closest('#btnOpenCustomerSearchList') && e.target !== els.customerName) {
+        closeCustomerSearchDropdown();
+      }
+    });
 
-    if (els.productList) {
-      els.productList.addEventListener('click', (e) => {
-        if (e.target.closest('[data-quick-add-product]')) { openProductModalForAdd(); return; }
-        const target = e.target.closest('button');
-        if (!target) return;
-        const editId = target.getAttribute('data-edit-product');
-        if (editId) return startEditProduct(editId);
-        const deleteId = target.getAttribute('data-delete-product');
-        if (deleteId) { state.pendingDeleteProductId = deleteId; return renderProductControls(); }
-        if (target.getAttribute('data-cancel-delete-product')) { state.pendingDeleteProductId = ''; return renderProductControls(); }
-        const confirmDeleteId = target.getAttribute('data-confirm-delete-product');
-        if (confirmDeleteId) {
-          const product = state.products.find((p) => p.id === confirmDeleteId);
+    if (els.customerList) {
+      els.customerList.addEventListener('click', (e) => {
+        const useBtn = e.target.closest('[data-use-customer]');
+        if (useBtn) {
+          const cus = state.customers.find((c) => c.id === useBtn.getAttribute('data-use-customer'));
+          if (cus) {
+            if (els.customerName) els.customerName.value = cus.name;
+            state.selectedCustomerPhone = cus.phone || '';
+            updateSelectedCustomerMeta(cus);
+            closeCustomersPanel();
+            showAppToast('Customer Selected', `Loaded ${cus.name} into calculator.`, 'success');
+          }
+          return;
+        }
+        const editBtn = e.target.closest('[data-edit-customer]');
+        if (editBtn) { openCustomerModal(editBtn.getAttribute('data-edit-customer')); return; }
+        const delBtn = e.target.closest('[data-delete-customer]');
+        if (delBtn) {
+          const cus = state.customers.find((c) => c.id === delBtn.getAttribute('data-delete-customer'));
           openConsentDialog({
-            title: 'Delete Loan Product',
-            message: `Delete "${product ? product.name : 'this product'}"?`,
-            confirmLabel: 'Delete Product',
+            title: 'Delete Customer',
+            message: `Delete customer "${cus ? cus.name : 'this customer'}"?`,
+            confirmLabel: 'Delete',
             variant: 'danger',
             onConfirm: () => {
-              state.products = state.products.filter((p) => p.id !== confirmDeleteId);
-              state.pendingDeleteProductId = '';
-              const savedToLocal = saveProductsCache(true);
-              renderProductControls();
-              showSettingsToast(savedToLocal ? 'Loan product deleted.' : 'Deleted in memory.', savedToLocal ? 'info' : 'warn');
+              state.customers = state.customers.filter((c) => c.id !== delBtn.getAttribute('data-delete-customer'));
+              saveCustomersCache();
+              renderCustomersList();
+              showAppToast('Customer Deleted', 'Removed from saved customers.', 'success');
             },
           });
         }
@@ -2976,7 +3717,6 @@
           syncAllCustomDropdowns();
         }
         renderProductControls();
-        calculateAndRender();
       });
     }
 
@@ -3185,12 +3925,16 @@
 
     if (!loadBrandCache()) resetBranding();
     loadStaffCache();
+    loadCustomersCache();
     setBrandEditMode(false);
     setStaffEditMode(false);
     setProductsEditMode(false);
     loadProductsCache();
     updateStorageStatusUi();
     renderProductControls();
+    renderCustomersList();
+    setCustomerInputMode('dropdown');
+    syncSidebarActiveNav('home');
     resetDefaults();
 
     document.addEventListener('beforeinput', (e) => { if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'number' && e.data && /[+\-eE]/.test(e.data)) e.preventDefault(); });
